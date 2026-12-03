@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #11100e;
+  --color-ink-2: #1c1a17;
+  --color-ink-3: #2a2723;
+  --color-paper: #f4f1ec;
+  --color-paper-2: #ebe6de;
+  --color-sand: #ddd5c8;
+  --color-stone: #a39a8c;
+  --color-muted: #6b655c;
+  --color-accent: #e23b4c;
+  /* brand red lifted for small text on ink: reads at 4.5:1 or better, where the accent falls just short */
+  --color-accent-soft: #f0606f;
+  /* brand red deepened for small text on paper: 5:1 on paper, 4.5:1 on paper-2 (the accent: 3.8:1) */
+  --color-accent-deep: #c42a3b;
+
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), "Times New Roman", serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-3xl: 112rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+
+  /* page scrollbar: a brand-red pill on a paper track.
+     Chrome, Edge and Safari use the ::-webkit-scrollbar parts (the only way to get a rounded thumb);
+     Firefox, which has no such parts, gets the same colours through scrollbar-color. */
+  html::-webkit-scrollbar {
+    width: 10px;
+  }
+  html::-webkit-scrollbar-track {
+    background: var(--color-paper);
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--color-accent);
+    border: 2px solid var(--color-paper);
+    border-radius: 999px;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent-deep);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--color-accent) var(--color-paper);
+      scrollbar-width: thin;
+    }
+  }
+
+  body {
+    font-family: --theme(--font-sans);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  img,
+  video {
+    max-width: 100%;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  /* page gutters, shared by every section */
+  .wrap {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+    max-width: 112rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .display {
+    font-family: --theme(--font-display);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .display-xl {
+    font-size: clamp(2.55rem, 8.8vw, 10rem);
+  }
+  .display-lg {
+    font-size: clamp(2.3rem, 6.4vw, 7rem);
+  }
+  .display-md {
+    font-size: clamp(1.95rem, 4.4vw, 4.6rem);
+    line-height: 1;
+  }
+  .display-sm {
+    font-size: clamp(1.6rem, 2.8vw, 2.9rem);
+    line-height: 1.08;
+  }
+
+  .lede {
+    font-size: clamp(1.02rem, 1.5vw, 1.4rem);
+    line-height: 1.55;
+  }
+
+  .prose-body p + p {
+    margin-top: 1.1em;
+  }
+
+  .hairline {
+    border-color: color-mix(in oklab, currentColor 16%, transparent);
+  }
+
+  /* arrow link with sliding underline */
+  /* underline that draws in on hover, in brand red */
+  .link-u {
+    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+    transition: background-size 0.6s var(--ease-out-expo);
+  }
+  .link-u:hover,
+  .link-u:focus-visible {
+    background-size: 100% 1px;
+    background-position: 0 100%;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- motion ---------- */
+
+/* Hero entrance (CSS only, so it never waits for JavaScript) */
+@keyframes rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+/* hero slideshow: base image stays put (it is the LCP), two layers fade over it */
+@keyframes hero-l2 {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  36%,
+  63% {
+    opacity: 1;
+  }
+  69%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes hero-l3 {
+  0%,
+  63% {
+    opacity: 0;
+  }
+  69%,
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.hero-l2 {
+  animation: hero-l2 21s linear infinite;
+}
+.hero-l3 {
+  animation: hero-l3 21s linear infinite;
+}
+.rise-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.rise-line > span {
+  display: block;
+  animation: rise 1.25s var(--ease-out-expo) both;
+}
+.fade-late {
+  animation: fade-in 0.8s 0.2s var(--ease-out-expo) both;
+}
+.settle {
+  animation: settle 2.4s var(--ease-out-expo) both;
+}
+
+.marquee-track {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+  will-change: transform;
+}
+[data-parallax],
+[data-hscroll-track],
+[data-hero-media],
+[data-hero-copy] {
+  will-change: transform;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Scroll reveals. Content is visible without JS; the animator adds .anim-ready
+   to <html> only once it is watching the elements. */
+.anim-ready :is([data-reveal], [data-split]):not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 2rem, 0);
+}
+.anim-ready :is([data-reveal], [data-split]) {
+  transition:
+    opacity 1s var(--ease-out-expo),
+    transform 1.2s var(--ease-out-expo);
+  transition-delay: var(--d, 0s);
+}
+/* GSAP takes over on desktop */
+.gsap-ready :is([data-reveal], [data-split]) {
+  transition: none;
+}
+
+/* SplitText line masks */
+.split-line {
+  overflow: clip;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Word-by-word ink reveal on phones and tablets (pure CSS, scroll-driven).
+   Desktop runs the GSAP version instead, so this switches off once GSAP is ready. */
+/* estimator tab panels */
+@keyframes tab-in {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* starts at 0.5, not fainter: the waiting words still read at 3:1 against paper */
+/* phones: each word passes through brand red on its way to full ink (desktop does the same in GSAP) */
+@keyframes scrub-in {
+  from {
+    opacity: 0.5;
+  }
+  45% {
+    opacity: 1;
+    color: var(--color-accent);
+  }
+  to {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .scrub-w {
+      display: inline-block; /* each word needs its own box to get its own view timeline */
+      animation: scrub-in linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 50%;
+    }
+    .gsap-ready .scrub-w {
+      animation: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .anim-ready :is([data-reveal], [data-split]):not(.is-in) {
+    opacity: 1;
+    transform: none;
+  }
+}
