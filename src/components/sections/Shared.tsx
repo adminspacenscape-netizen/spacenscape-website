@@ -1,15 +1,17 @@
+import Image from "next/image";
 import { ReelsRail } from "./ReelsRail";
 import { FillLink } from "@/components/ui/FillLink";
 import type { ReactNode } from "react";
 import { Img } from "@/components/media/Img";
 import { Reel } from "@/components/media/Reel";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { process, reels, testimonials } from "@/content/company";
+import { googleReviewsConfig, type GoogleReview } from "@/config";
+import { process, reels } from "@/content/company";
 import type { Faq } from "@/content/faqs";
 import type { MediaItem } from "@/lib/media";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { ArrowUpRightIcon, InstagramIcon, PlusBoldIcon } from "@/components/ui/Icons";
+import { ArrowUpRightIcon, GoogleGIcon, InstagramIcon, PlusBoldIcon, StarIcon } from "@/components/ui/Icons";
 import { CircleRing } from "@/components/ui/CircleRing";
 
 /* ------------------------------------------------------------------ */
@@ -105,27 +107,39 @@ export function SectionHead({
 
 /* ------------------------------------------------------------------ */
 
-export function ProcessSteps({ dark = false }: { dark?: boolean }) {
+export function ProcessSteps({
+  dark = false,
+  steps = process,
+  eyebrow = "How we work",
+  title = "Six steps from first meeting to housewarming.",
+  lede = "A clear process with sign-offs at every stage, so you always know what happens next and what it costs.",
+}: {
+  dark?: boolean;
+  steps?: { title: string; body: string }[];
+  eyebrow?: string;
+  title?: ReactNode;
+  lede?: string;
+}) {
   return (
     <section aria-labelledby="process-title" className={`py-16 lg:py-40 ${dark ? "bg-ink text-paper" : ""}`}>
       <div className="wrap grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <p className={`eyebrow ${dark ? "text-paper/60" : "text-muted"}`} data-reveal>
-              How we work
+              {eyebrow}
             </p>
             <h2 id="process-title" className="display display-md mt-5" data-split>
-              Six steps from first meeting to housewarming.
+              {title}
             </h2>
             <p className={`mt-6 max-w-md leading-relaxed ${dark ? "text-paper/65" : "text-muted"}`} data-reveal>
-              A clear process with sign-offs at every stage, so you always know what happens next and what it costs.
+              {lede}
             </p>
           </div>
         </div>
         <ol className="relative lg:col-span-6 lg:col-start-7">
-          {process.map((step, i) => (
+          {steps.map((step, i) => (
             <li key={step.title} className="group/li relative grid grid-cols-[2.3rem_1fr] gap-6 pb-14 last:pb-0" data-reveal>
-              {i < process.length - 1 && (
+              {i < steps.length - 1 && (
                 <span aria-hidden className={`absolute top-[2.3rem] bottom-0 left-[1.15rem] w-px ${dark ? "bg-paper/15" : "bg-ink/12"}`}>
                   <span data-draw className="absolute inset-0 w-0.5 -translate-x-[0.5px] origin-top bg-accent" />
                 </span>
@@ -218,8 +232,102 @@ export function ReelsStrip({ title = "Watch the work come together." }: { title?
 
 /* ------------------------------------------------------------------ */
 
+function ReviewStars({ rating, sizeClass = "size-4" }: { rating: number; sizeClass?: string }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, idx) => {
+        const fill = Math.max(0, Math.min(1, rating - idx));
+        if (fill >= 1) {
+          return <StarIcon key={idx} aria-hidden className={`${sizeClass} text-[#FBBC04]`} />;
+        }
+        if (fill <= 0) {
+          return <StarIcon key={idx} aria-hidden className={`${sizeClass} text-ink/15`} />;
+        }
+        return (
+          <span key={idx} aria-hidden className={`relative inline-block ${sizeClass}`}>
+            <StarIcon className={`${sizeClass} text-ink/15`} />
+            <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${Math.round(fill * 100)}%` }}>
+              <StarIcon className={`${sizeClass} text-[#FBBC04]`} />
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function ReviewerAvatar({ review }: { review: GoogleReview }) {
+  const initial = review.name.trim().charAt(0).toUpperCase();
+  return (
+    <div className="relative size-11 shrink-0">
+      {review.avatar ? (
+        <Image
+          src={review.avatar}
+          alt={`${review.name} avatar`}
+          width={44}
+          height={44}
+          className="size-11 rounded-full object-cover ring-1 ring-ink/10"
+        />
+      ) : (
+        <span
+          aria-hidden
+          className="grid size-11 place-items-center rounded-full text-sm font-semibold text-white"
+          style={{ backgroundColor: review.avatarBg }}
+        >
+          {initial}
+        </span>
+      )}
+      {review.isLocalGuide && (
+        <span
+          aria-hidden
+          title="Local Guide"
+          className="absolute -right-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full bg-[#E8710A] text-white ring-2 ring-white"
+        >
+          <StarIcon className="size-2.5" />
+        </span>
+      )}
+    </div>
+  );
+}
+
+function GoogleReviewCard({ review, hiddenCopy }: { review: GoogleReview; hiddenCopy?: boolean }) {
+  return (
+    <li
+      aria-hidden={hiddenCopy || undefined}
+      className="flex w-[84vw] shrink-0 flex-col justify-between rounded-2xl bg-white p-6 shadow-[0_1px_2px_rgba(17,16,14,0.06),0_8px_24px_rgba(17,16,14,0.04)] ring-1 ring-ink/8 sm:w-[26rem] lg:p-7"
+    >
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <ReviewerAvatar review={review} />
+            <div className="min-w-0">
+              <p className="truncate text-[0.95rem] font-semibold leading-tight text-ink">{review.name}</p>
+              <p className="mt-0.5 truncate text-xs text-muted">{review.reviewerMeta}</p>
+            </div>
+          </div>
+          <GoogleGIcon aria-hidden className="size-5 shrink-0" />
+        </div>
+
+        <div className="mt-4 flex items-center gap-2">
+          <ReviewStars rating={review.rating} />
+          <span className="text-xs text-muted">{review.date}</span>
+        </div>
+
+        <blockquote className="mt-3 text-[0.95rem] leading-relaxed text-ink/90">{review.quote}</blockquote>
+      </div>
+
+      <footer className="mt-5 flex items-center justify-between gap-3 border-t border-ink/8 pt-3.5 text-xs">
+        <span className="text-muted">Posted on Google</span>
+        <span className="truncate text-right font-medium text-accent-deep">{review.project}</span>
+      </footer>
+    </li>
+  );
+}
+
 export function Testimonials() {
-  const rows = [testimonials.slice(0, 6), testimonials.slice(6)];
+  const { reviews, rating, sourceLabel, countLabel, placeUrl } = googleReviewsConfig;
+  const midpoint = Math.ceil(reviews.length / 2);
+  const rows = [reviews.slice(0, midpoint), reviews.slice(midpoint)];
   return (
     <section aria-labelledby="reviews-title" className="overflow-hidden py-16 lg:py-36">
       <SectionHead
@@ -231,27 +339,36 @@ export function Testimonials() {
             Families who trusted us <em>with their homes.</em>
           </>
         }
-        aside={<p className="leading-relaxed">From reviews our clients left on Google. Real homes, real timelines.</p>}
+        aside={
+          <div className="space-y-3">
+            <a
+              href={placeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-3.5 rounded-2xl bg-white px-4 py-3 shadow-[0_1px_2px_rgba(17,16,14,0.06),0_6px_18px_rgba(17,16,14,0.04)] ring-1 ring-ink/10 transition-shadow hover:shadow-[0_4px_16px_rgba(17,16,14,0.08)]"
+            >
+              <GoogleGIcon aria-hidden className="size-6 shrink-0" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-semibold leading-none text-ink">{rating.toFixed(1)}</span>
+                  <ReviewStars rating={rating} sizeClass="size-3.5" />
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  {sourceLabel} · {countLabel}
+                </p>
+              </div>
+              <ArrowUpRightIcon aria-hidden className="size-4 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+            </a>
+            <p className="text-sm leading-relaxed">From reviews our clients left on Google. Real homes, real timelines.</p>
+          </div>
+        }
       />
       <div className="mt-16 space-y-4">
         {rows.map((row, r) => (
-          <div key={r} className="marquee flex overflow-hidden" style={{ ["--marquee-duration" as string]: r ? "80s" : "70s" }}>
+          <div key={r} className="marquee flex overflow-hidden py-1" style={{ ["--marquee-duration" as string]: r ? "80s" : "70s" }}>
             <ul className={`marquee-track flex shrink-0 gap-4 pr-4 ${r ? "[animation-direction:reverse]" : ""}`}>
-              {[...row, ...row].map((t, i) => (
-                <li
-                  key={`${t.name}-${i}`}
-                  aria-hidden={i >= row.length || undefined}
-                  className="flex w-[84vw] shrink-0 flex-col justify-between rounded-xl bg-paper-2 p-6 sm:w-[26rem] lg:p-9"
-                >
-                  {/* red quote marks drawn as generated content: decorative, the quote itself stays plain text */}
-                  <blockquote className="text-[1.02rem] leading-relaxed before:text-accent before:content-['“'] after:text-accent after:content-['”']">
-                    {t.quote}
-                  </blockquote>
-                  <footer className="mt-8 flex items-center justify-between gap-4 border-t border-ink/10 pt-5 text-sm">
-                    <span className="font-semibold">{t.name}</span>
-                    <span className="text-right text-xs text-accent-deep">{t.project}</span>
-                  </footer>
-                </li>
+              {[...row, ...row].map((review, i) => (
+                <GoogleReviewCard key={`${review.name}-${i}`} review={review} hiddenCopy={i >= row.length} />
               ))}
             </ul>
           </div>

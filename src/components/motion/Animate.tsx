@@ -42,10 +42,36 @@ export function Animate({ children, className }: { children: ReactNode; classNam
       loadGsap().then((lib) => {
         if (cancelled) return;
         document.documentElement.classList.add("gsap-ready");
-        const ctx = lib.gsap.context(() => desktop(root, lib), root);
+        let stopDesktop: () => void = () => {};
+        const ctx = lib.gsap.context(() => {
+          stopDesktop = desktop(root, lib);
+        }, root);
         lib.ScrollTrigger.refresh();
         document.fonts?.ready.then(() => !cancelled && lib.ScrollTrigger.refresh());
-        revert = () => ctx.revert();
+        // Pins and scrub ranges are measured once. If anything above them changes height afterwards
+        // (late images, reels, fonts, the window), a pin would fire late and the pinned section would
+        // jump and leave a gap. Re-measure whenever the page's height really changes, and once on load.
+        let lastHeight = root.offsetHeight;
+        let debounce = 0;
+        const remeasure = () => {
+          window.clearTimeout(debounce);
+          debounce = window.setTimeout(() => {
+            if (cancelled || root.offsetHeight === lastHeight) return;
+            lastHeight = root.offsetHeight;
+            lib.ScrollTrigger.refresh();
+          }, 150);
+        };
+        const ro = new ResizeObserver(remeasure);
+        ro.observe(root);
+        const onLoad = () => !cancelled && lib.ScrollTrigger.refresh();
+        if (document.readyState !== "complete") window.addEventListener("load", onLoad, { once: true });
+        revert = () => {
+          ro.disconnect();
+          window.clearTimeout(debounce);
+          window.removeEventListener("load", onLoad);
+          stopDesktop();
+          ctx.revert();
+        };
       });
     };
     const timer = window.setTimeout(start, 1);
@@ -110,33 +136,104 @@ function lightReveals(root: HTMLElement) {
 
 function desktop(root: HTMLElement, { gsap, ScrollTrigger, SplitText }: Gsap) {
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => Array.from(root.querySelectorAll<T>(sel));
+  const cleanups: (() => void)[] = [];
 
-  // headlines, line by line
+  const unclipMasks = (split: InstanceType<typeof SplitText> | null) => {
+    split?.masks.forEach((m) => {
+      if (m instanceof HTMLElement) m.style.overflow = "visible";
+    });
+  };
+
+  // headlines, line by line (with IntersectionObserver fallback so pin/font/resize shifts never leave headings hidden)
   $("[data-split]").forEach((el) => {
     if (inView(el)) return;
+    let revealed = false;
+    let currentSplit: InstanceType<typeof SplitText> | null = null;
+
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      const lines = currentSplit?.lines ?? [];
+      if (!lines.length) return;
+      gsap.to(lines, {
+        yPercent: 0,
+        duration: 1.3,
+        stagger: 0.09,
+        overwrite: true,
+        clearProps: "transform",
+        onComplete: () => unclipMasks(currentSplit),
+      });
+    };
+
     SplitText.create(el, {
       type: "lines",
       mask: "lines",
       autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, {
-          yPercent: 110,
-          duration: 1.3,
-          stagger: 0.09,
-          scrollTrigger: { trigger: el, start: "top 85%", once: true },
-        }),
+      onSplit: (self) => {
+        currentSplit = self;
+        if (revealed || inView(el)) {
+          revealed = true;
+          gsap.set(self.lines, { yPercent: 0, clearProps: "transform" });
+          unclipMasks(self);
+          return;
+        }
+        gsap.set(self.lines, { yPercent: 110 });
+      },
+    });
+
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: "top 92%",
+      once: true,
+      onEnter: reveal,
+      onEnterBack: reveal,
+    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          reveal();
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -4% 0px" },
+    );
+    io.observe(el);
+    cleanups.push(() => {
+      st.kill();
+      io.disconnect();
     });
   });
 
-  // generic reveals, batched so groups stagger naturally
+  // generic reveals, batched so groups stagger naturally (with IntersectionObserver safety net)
   const reveals = $("[data-reveal]").filter((el) => !inView(el));
   if (reveals.length) {
+    const shown = new WeakSet<Element>();
+    const showBatch = (targets: Element[]) => {
+      const pending = targets.filter((t) => !shown.has(t));
+      if (!pending.length) return;
+      pending.forEach((t) => shown.add(t));
+      gsap.to(pending, { autoAlpha: 1, y: 0, duration: 1.3, stagger: 0.1, overwrite: true, clearProps: "transform,opacity,visibility" });
+    };
     gsap.set(reveals, { autoAlpha: 0, y: 56 });
     ScrollTrigger.batch(reveals, {
-      start: "top 88%",
+      start: "top 92%",
       once: true,
-      onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1.3, stagger: 0.1, overwrite: true }),
+      onEnter: showBatch,
+      onEnterBack: showBatch,
     });
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+        if (hit.length) {
+          showBatch(hit);
+          hit.forEach((t) => io.unobserve(t));
+        }
+      },
+      { rootMargin: "0px 0px -4% 0px" },
+    );
+    reveals.forEach((el) => io.observe(el));
+    cleanups.push(() => io.disconnect());
   }
 
   // paragraph that lights up word by word (GPU opacity, locked 1:1 to Lenis scroll)
@@ -196,6 +293,16 @@ function desktop(root: HTMLElement, { gsap, ScrollTrigger, SplitText }: Gsap) {
     const track = section.querySelector<HTMLElement>("[data-hscroll-track]");
     if (!track) return;
     const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    // While the track slides, the cards pass under a still cursor and would keep starting and
+    // stopping their 1.6s hover zoom, repainting large images every frame. Switch hover off while
+    // it moves and back on once scrolling rests.
+    let idle = 0;
+    const settle = () => {
+      track.style.pointerEvents = "none";
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => (track.style.pointerEvents = ""), 180);
+    };
+    cleanups.push(() => window.clearTimeout(idle));
     gsap.to(track, {
       x: () => -distance(),
       force3D: true,
@@ -205,12 +312,17 @@ function desktop(root: HTMLElement, { gsap, ScrollTrigger, SplitText }: Gsap) {
         start: "top top",
         end: () => `+=${distance()}`,
         pin: true,
+        // no anticipatePin: Lenis already drives the scroll in step with ScrollTrigger, and pinning early makes a visible snap
         scrub: true,
         invalidateOnRefresh: true,
+        onUpdate: settle,
+        // own compositor layer for the moving track (pinned section stays still, only the track translates)
+        onToggle: ({ isActive }) => (track.style.willChange = isActive ? "transform" : ""),
       },
     });
   });
 
+  return () => cleanups.forEach((fn) => fn());
 }
 
 /**

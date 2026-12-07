@@ -188,6 +188,8 @@ export function Header() {
                   >
                     <Link
                       href={item.href}
+                      // tapping the page you're already on: close the menu (the route won't change to do it)
+                      onClick={() => setOpen(false)}
                       aria-current={pathname === item.href ? "page" : undefined}
                       className={`flex items-center gap-3 py-1.5 transition-colors ${
                         "sub" in item ? "pl-6 text-base sm:text-lg" : "display text-[2.15rem] leading-tight sm:text-[2.6rem]"

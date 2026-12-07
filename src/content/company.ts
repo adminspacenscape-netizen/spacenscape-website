@@ -7,6 +7,43 @@ export const process = [
   { title: "Completion & handover", body: "Final inspection, snag fixing and a clean handover with warranties, documents and care instructions." },
 ];
 
+/** Homepage "How it works": the six-step `process` condensed to four, written to lower the commitment. */
+export const homeProcess = [
+  { title: "Free consultation", body: "Tell us about your plot or flat, your family and your budget. No cost, no obligation." },
+  { title: "See your design", body: "3D plans and an itemised estimate, revised with you until every room is right." },
+  { title: "We build, you watch", body: "Daily site supervision, photo updates and stage-wise payments. No surprises." },
+  { title: "Move in", body: "Final checks, snag fixing and a clean handover with a 5-year warranty." },
+];
+
+/** Homepage proof figures. Only verified numbers are live. */
+export const proofStats = [
+  { value: "2014", label: "Building homes since" },
+  { value: "18+ yrs", label: "Founder's experience" },
+  { value: "5 yrs", label: "Warranty on every home" },
+  { value: "3-in-1", label: "Architecture, build & interiors" },
+  // TODO(client): add once confirmed, then drop one of the above to keep four:
+  // { value: "4.9★", label: "Google rating" },
+  // { value: "250+", label: "Homes delivered" },
+];
+
+/** Material brands we build with, shown as a logo row under the proof stats. The row is hidden while empty.
+ *  TODO(client): confirm the brands and add their logos to media-src/_brand/, e.g. { name: "Hettich", logo: "_brand/hettich" }. */
+export const brands: { name: string; logo: string }[] = [];
+
+export type HomeFeature = { title: string; benefit: string; img?: [string, number]; alt?: string };
+
+/** Homepage "Solution": feature → benefit, each with a supporting image (or, for pricing, a figure tile). */
+export const homeFeatures: HomeFeature[] = [
+  { title: "One contract, one team", benefit: "No juggling three vendors. One person to call, one person accountable.", img: ["construction", 18], alt: "Multi-storey home under construction with scaffolding" },
+  { title: "See it in 3D first", benefit: "Walk through every room and the exterior before a single brick is laid.", img: ["elevations", 66], alt: "3D elevation render of a modern duplex at dusk" },
+  { title: "Daily site supervision", benefit: "Mistakes are caught on the day, not after the plaster is up.", img: ["construction", 13], alt: "Slab reinforcement laid and checked before the concrete pour" },
+  { title: "Itemised, upfront pricing", benefit: "Know the full cost before you sign. Stage-wise payments, no hidden extras." },
+  { title: "Committed timelines", benefit: "2BHK interiors in 6–8 weeks, 3BHK in 8–10, and a duplex in 8–10 months.", img: ["living-room", 32], alt: "Finished living room with a panelled TV wall and false ceiling" },
+  { title: "5-year warranty", benefit: "Structural stability and interior materials covered for five years after handover.", img: ["elevations", 56], alt: "Contemporary home elevation lit up at night" },
+  { title: "Vaastu-ready planning", benefit: "Light, ventilation and Vaastu planned into the very first layout.", img: ["dining", 10], alt: "Dining area with a quilted feature wall and a carved pooja panel" },
+  { title: "Design-only, if you prefer", benefit: "Have your own contractor? Get complete drawings, with our team overseeing execution.", img: ["elevations", 70], alt: "3D elevation of a corner house with stone-clad balconies" },
+];
+
 export const pillars = [
   { title: "One roof, concept to keys", body: "Architecture, construction and interiors under one team, including custom furniture, soft furnishings and landscaping." },
   { title: "Quality is a commitment", body: "Premium materials from trusted brands, skilled artisans, and stage-wise checks on every detail." },
@@ -30,23 +67,12 @@ export const founder = {
   bio: "With over 18 years of experience across residential, commercial and institutional projects, Prashanth founded Space N Scape in 2014 to bring design and execution under one roof. His work spans several South Indian states, with a focus on quality, sustainability and lasting client relationships.",
 };
 
-export type Testimonial = { name: string; quote: string; project: string };
+import { googleReviewsConfig, type GoogleReview } from "@/config";
 
-/** From the client's published Google reviews; lightly copy-edited for spelling. */
-export const testimonials: Testimonial[] = [
-  { name: "Sonu Patel", project: "G+3 home, 30×40 site", quote: "We did our full home construction and interiors with Space N Scape. Special thanks for their dedication throughout the project. They put in a lot of hard work and smart work." },
-  { name: "Ganesha B", project: "Design & build, 14 months", quote: "Happy to get my home's architecture, interior design and build from Space N Scape. It was a 14-month journey and we are really happy with their designs, solutions and passion for the work." },
-  { name: "Meghana Kher", project: "Apartment interiors", quote: "The team was always on top of pending work and arranged material-selection visits around my schedule. They accommodated a bathroom makeover I added in the last phase, and were available for support after handover." },
-  { name: "Arun Kumar KP", project: "House construction with interiors", quote: "We chose them for their commitment and designs. Our house was ready in 12 months, with interiors. Very happy with their service. We will surely recommend them to friends and family." },
-  { name: "Harsha Vardhan", project: "Home interiors, 45 days", quote: "Prashanth explained everything in detail and came up with new ideas to improve the design. His designer gave us detailed sketches of how the house would look. They finished within 45 days, as promised." },
-  { name: "Gayathri Rao", project: "Villa interiors, Mantri Courtyard", quote: "We reached Space N Scape through a reference. From our first interaction until now, we have found them very transparent about design, materials and specifications." },
-  { name: "Rajesh Hegde", project: "Renovation, 5 months", quote: "They completed the major civil renovation and added interiors in five months. Worth going with them: they are professionals and the price is competitive with market rates." },
-  { name: "Archana Bhat", project: "3BHK flat interiors", quote: "They did impressive work on our 3BHK flat interiors, were very professional and completed the work within the timeline. We highly recommend them." },
-  { name: "Shashidhar Sheshgiri", project: "New flat interiors", quote: "The interiors were done as per the committed timelines. They accommodated design iterations, were always available for queries, and handled everything with patience and teamwork." },
-  { name: "Pushpalatha B", project: "Home interiors", quote: "After researching and visiting multiple interior designers, I chose Space N Scape. Mr. Prashanth is professional, creative, well organised, reliable and sticks to his commitments." },
-  { name: "Asha M", project: "New house, Kengeri", quote: "We recently completed our housewarming in Kengeri. The team briefed us on the process and shared tentative costing. Their rates are very much in line with the market." },
-  { name: "Mithun Bharadwaj", project: "Home project", quote: "We are very glad that the work was completed on time. The work was constantly monitored. Happy with the service rendered." },
-];
+export type Testimonial = GoogleReview;
+
+/** From the client's published Google reviews; configured in src/config.ts. */
+export const testimonials: Testimonial[] = googleReviewsConfig.reviews;
 
 export type Reel = { slug: string; title: string; tag: string };
 

@@ -11,20 +11,23 @@ type Props = {
   fill?: boolean;
   /** Above-the-fold image: fetch eagerly with high priority (use for the LCP image only). */
   priority?: boolean;
+  /** Fetch and decode ahead of time at normal priority: for images that slide in mid-animation
+   *  (e.g. a pinned horizontal track), so they never decode while moving. */
+  eager?: boolean;
 };
 
 /**
  * next/image over the pre-generated set: correct srcset from the custom loader, an inline
  * blur placeholder, intrinsic dimensions (no layout shift) and native lazy loading.
  */
-export function Img({ item, alt, sizes, className = "", fill = true, priority = false }: Props) {
+export function Img({ item, alt, sizes, className = "", fill = true, priority = false, eager = false }: Props) {
   const common = {
     src: item.src,
     sizes,
     placeholder: "blur" as const,
     blurDataURL: item.blur,
     className,
-    ...(priority ? { preload: true, fetchPriority: "high" as const, loading: "eager" as const } : { loading: "lazy" as const }),
+    ...(priority ? { preload: true, fetchPriority: "high" as const, loading: "eager" as const } : { loading: eager ? ("eager" as const) : ("lazy" as const) }),
   };
   return fill ? (
     <Image {...common} alt={alt} fill />

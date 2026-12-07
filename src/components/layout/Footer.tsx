@@ -7,16 +7,27 @@ import { categories } from "@/content/categories";
 import { services } from "@/content/services";
 import { site, whatsappLink } from "@/lib/site";
 
+const company = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "Studio" },
+  { href: "/projects", label: "Our work" },
+  { href: "/faqs", label: "Pricing & FAQs" },
+  { href: "/blog", label: "Blog" },
+  { href: "/contact", label: "Contact" },
+];
+
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-ink pb-28 text-paper lg:pb-10">
       {/* closing call to action */}
       <section aria-labelledby="footer-cta" className="wrap border-b border-paper/12 pt-24 pb-20 lg:pt-36 lg:pb-28">
-        <p className="eyebrow text-paper/60">Start a project</p>
+        <p className="eyebrow text-paper/60">Start your home</p>
         <h2 id="footer-cta" className="display display-lg mt-6 max-w-5xl">
-          Let&apos;s build something <em>that lasts.</em>
+          Your home, built right. <em>Without the stress.</em>
         </h2>
-        <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <p className="mt-6 max-w-xl leading-relaxed text-paper/65">Free consultation. Itemised estimate. No obligation.</p>
+        {/* one clear action; WhatsApp stays as a quieter text link (and in the mobile contact dock) */}
+        <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
           <Link
             href="/contact"
             className="group inline-flex items-center justify-between gap-6 rounded-full border border-paper bg-paper px-7 py-4 text-sm font-semibold text-ink transition-colors duration-500 hover:border-accent hover:bg-accent hover:text-white sm:justify-center"
@@ -24,20 +35,15 @@ export function Footer() {
             Book a free consultation
             <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
           </Link>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener"
-            className="group inline-flex items-center justify-between gap-6 rounded-full border border-paper/30 px-7 py-4 text-sm font-semibold transition-colors duration-500 hover:border-accent sm:justify-center"
-          >
-            Chat on WhatsApp
-            <Arrow className="transition-transform duration-500 group-hover:translate-x-1" />
+          <a href={whatsappLink()} target="_blank" rel="noopener" className="link-u inline-flex w-fit items-center gap-2 text-sm text-paper/75 hover:text-paper">
+            or chat with us on WhatsApp
+            <Arrow />
           </a>
         </div>
       </section>
 
       <div className="wrap grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-4">
+        <div className="lg:col-span-3">
           <Link href="/" className="text-lg">
             <Logo />
           </Link>
@@ -77,13 +83,8 @@ export function Footer() {
               </li>
             ))}
             <li>
-              <Link href="/faqs" className="link-u">
-                Pricing &amp; FAQs
-              </Link>
-            </li>
-            <li>
-              <Link href="/blog" className="link-u">
-                Blog
+              <Link href="/services" className="link-u text-paper/70">
+                All services
               </Link>
             </li>
           </ul>
@@ -99,11 +100,29 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/projects" className="link-u text-paper/70">
+                All projects
+              </Link>
+            </li>
           </ul>
         </nav>
 
-        <div className="md:col-span-2 lg:col-span-4">
-          <h3 className="text-xs font-semibold tracking-[0.2em] text-paper/55 uppercase">Studio</h3>
+        <nav aria-label="Company" className="lg:col-span-2">
+          <h3 className="text-xs font-semibold tracking-[0.2em] text-paper/55 uppercase">Company</h3>
+          <ul className="mt-5 space-y-3 text-sm">
+            {company.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="link-u">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="md:col-span-2 lg:col-span-3">
+          <h3 className="text-xs font-semibold tracking-[0.2em] text-paper/55 uppercase">Visit or call</h3>
           <address className="mt-5 space-y-4 text-sm leading-relaxed not-italic">
             <a href={site.mapsUrl} target="_blank" rel="noopener" className="block text-paper/80 hover:text-paper">
               {site.address.street},<br />
@@ -116,8 +135,11 @@ export function Footer() {
                 </a>
               ))}
             </p>
-            <a href={`mailto:${site.email}`} className="link-u w-fit text-base">
+            <a href={`mailto:${site.email}`} className="link-u block w-fit text-base">
               {site.email}
+            </a>
+            <a href={whatsappLink()} target="_blank" rel="noopener" className="link-u block w-fit text-paper/80 hover:text-paper">
+              WhatsApp us
             </a>
           </address>
         </div>

@@ -55,6 +55,27 @@ export function SmoothScroll() {
     };
   }, []);
 
+  // A link to the page you are already on (the logo or "Home" on the home page, a nav item for the
+  // current page) is a no-op for Next.js: the route doesn't change, so nothing scrolls. Treat it as
+  // "back to top" instead, eased through Lenis on desktop and natively smooth on phones.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(a instanceof HTMLAnchorElement) || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.search !== window.location.search || url.hash) return;
+      e.preventDefault();
+      if (window.location.hash) history.replaceState(history.state, "", url.pathname + url.search);
+      const lenis = window.__lenis;
+      if (lenis) lenis.scrollTo(0, { duration: 1.2 });
+      else window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    // capture phase: runs before next/link's own handler, which then sees defaultPrevented and skips the no-op navigation
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   // new page → recalculate scroll lengths once layout has settled
   useEffect(() => {
     const lenis = window.__lenis;
