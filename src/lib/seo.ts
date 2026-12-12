@@ -55,6 +55,7 @@ export function businessJsonLd() {
         image: abs("/og/default.jpg"),
         email: site.email,
         telephone: site.phones[0].tel,
+        contactPoint: site.phones.map((p) => ({ "@type": "ContactPoint", telephone: p.tel, contactType: "customer service", areaServed: "IN" })),
         foundingDate: site.founded,
         founder: { "@type": "Person", name: "Prashanth Rao", jobTitle: "Founder & CEO" },
         priceRange: "₹₹",
