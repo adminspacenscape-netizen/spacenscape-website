@@ -14,6 +14,7 @@ export const metadata = pageMetadata({
     "Founded in 2014 by Prashanth Rao, Space N Scape is a Bengaluru design-and-build studio of architects, engineers and interior designers delivering homes across South India.",
   path: "/about",
   og: "about",
+  keywords: ["space n scape", "space n scape architects", "prashanth rao architect", "architecture firm bangalore", "design and build studio bengaluru"],
 });
 
 export default function AboutPage() {

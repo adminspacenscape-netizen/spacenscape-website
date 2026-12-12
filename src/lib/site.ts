@@ -3,7 +3,8 @@ export const site = {
   name: "Space N Scape",
   legalName: "Space N Scape Architects",
   tagline: "Made with Trust",
-  url: "https://spacenscape.com",
+  /** Must match the primary domain in Vercel: the apex 308-redirects to www. */
+  url: "https://www.spacenscape.com",
   locale: "en_IN",
   founded: "2014",
   description:

@@ -23,11 +23,20 @@ export const metadata = pageMetadata({
   path: "/",
   keywords: [
     "architects in bangalore",
+    "architects in bengaluru",
     "interior designers in bangalore",
+    "interior designers in bengaluru",
     "house construction in bangalore",
+    "construction company in bangalore",
+    "home builders in bangalore",
     "turnkey home builders bangalore",
-    "3d elevation design",
+    "design and build company bangalore",
+    "3d elevation design bangalore",
+    "architects in uttarahalli",
+    "architects in jp nagar",
+    "architects in banashankari",
     "space n scape",
+    "space n scape architects",
   ],
 });
 

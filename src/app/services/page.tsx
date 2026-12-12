@@ -14,6 +14,7 @@ export const metadata = pageMetadata({
     "One team for your whole home in Bengaluru: architectural design and 3D elevations, turnkey house construction, and interior design with modular kitchens and wardrobes.",
   path: "/services",
   og: "projects",
+  keywords: ["architecture services bangalore", "construction services bangalore", "interior design services bangalore", "design and build bangalore", "turnkey home solutions bangalore"],
 });
 
 export default function ServicesPage() {

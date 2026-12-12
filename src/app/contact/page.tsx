@@ -14,6 +14,7 @@ export const metadata = pageMetadata({
     "Book a free consultation with Space N Scape in Uttarahalli, Bengaluru. Call +91 98453 20099, WhatsApp us, or send your project details for an estimate.",
   path: "/contact",
   og: "contact",
+  keywords: ["architects near uttarahalli", "space n scape contact", "free architect consultation bangalore", "house construction quote bangalore", "interior design consultation bangalore"],
 });
 
 export default function ContactPage() {

@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/projects/[category]">) {
   const c = categoryBySlug((await params).category);
   if (!c) return {};
-  return pageMetadata({ title: c.metaTitle, absoluteTitle: true, description: c.metaDescription, path: `/projects/${c.slug}`, og: c.slug === "construction" ? "construction" : c.slug });
+  return pageMetadata({ title: c.metaTitle, absoluteTitle: true, description: c.metaDescription, path: `/projects/${c.slug}`, og: c.slug === "construction" ? "construction" : c.slug, keywords: c.keywords });
 }
 
 // Every slug is prerendered by generateStaticParams (anything else 404s), so navigations here are

@@ -16,6 +16,7 @@ export const metadata = pageMetadata({
     "Explore Space N Scape's portfolio: 3D house elevations, living rooms, bedrooms, modular kitchens, dining, kids' rooms and real construction-site photos from Bengaluru.",
   path: "/projects",
   og: "projects",
+  keywords: ["house elevation designs", "interior design portfolio bangalore", "home interior photos", "modern house designs bangalore", "construction projects bangalore"],
 });
 
 // Grid cell and image frame for each category, in order. The pair in row two share a fixed
