@@ -46,4 +46,8 @@ export const legacyRedirects: Redirect[] = [
   r("/cart", "/"),
   r("/checkout", "/"),
   r("/my-account", "/"),
+
+  // Image base paths (e.g. /media/kitchen/x.b1b240f6) appear as strings in the page payload,
+  // and Google crawls them; they are not files, so send them to the largest real size
+  r("/media/:dir/:file([^/]+\\.[0-9a-f]{8})", "/media/:dir/:file-1600.webp"),
 ];
